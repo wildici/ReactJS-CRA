@@ -1,23 +1,43 @@
-import logo from './logo.svg';
+import React from 'react';
 import './App.css';
+import { Profile } from './components/Profile';
+import { SearchBar } from './components/SearchBar';
 
 function App() {
+  const [username, setUsername] = React.useState('');
+  const [userData, setUserData] = React.useState(null);
+  const [error, setError] = React.useState('');
+
+  const handleSearch = async () => {
+    if (!username) return;
+
+    try {
+      const response = await fetch(`https://api.github.com/users/${username}`);
+
+      if (!response.ok) throw new Error('Usuário não encontrado');
+      const data = await response.json();
+      setUserData(data);
+      setError('');
+    } catch (err) {
+      setUserData(null);
+      if (err) {
+        setError(err.message);
+      } else {
+        setError('Ocorreu um erro desconhecido');
+      }
+    }
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div className="app">
+      <h2>🔍 Buscar usuário do Github</h2>
+      <SearchBar
+        username={username}
+        setUsername={setUsername}
+        onSearch={handleSearch}
+      />
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+      <Profile userData={userData} />
     </div>
   );
 }
